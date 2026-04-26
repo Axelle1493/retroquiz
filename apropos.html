@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RetroQuiz — À propos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --beige:       #e8e0cc;
+      --beige-dark:  #d4c9b0;
+      --beige-light: #f2ede0;
+      --gris:        #9b9486;
+      --gris-dark:   #6b6560;
+      --gris-light:  #c2bbb0;
+      --brun:        #5c4f3a;
+      --rouge:       #c0392b;
+      --rouge-dark:  #96281b;
+      --vert:        #2a7a40;
+      --jaune:       #d4a017;
+      --font-titre:  'Press Start 2P', monospace;
+      --font-texte:  'VT323', monospace;
+      --rayon:       4px;
+      --rayon-lg:    8px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      background-color: var(--beige);
+      background-image:
+        repeating-linear-gradient(0deg, transparent, transparent 28px,
+          rgba(140,120,80,0.06) 28px, rgba(140,120,80,0.06) 29px),
+        repeating-linear-gradient(90deg, transparent, transparent 28px,
+          rgba(140,120,80,0.04) 28px, rgba(140,120,80,0.04) 29px);
+      font-family: var(--font-texte);
+      color: var(--brun);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2rem 1rem 3rem;
+    }
+
+    /* ── En-tête ── */
+    .entete {
+      width: 100%;
+      max-width: 680px;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1.8rem;
+      animation: apparition 0.4s ease both;
+    }
+
+    .btn-retour {
+      font-family: var(--font-titre);
+      font-size: 0.5rem;
+      color: var(--brun);
+      text-decoration: none;
+      background: var(--beige-dark);
+      border: 2px solid var(--gris-dark);
+      border-bottom: 4px solid var(--gris-dark);
+      padding: 0.6rem 0.8rem;
+      border-radius: var(--rayon);
+      transition: transform 0.08s;
+      white-space: nowrap;
+    }
+    .btn-retour:hover  { transform: translateY(-1px); }
+    .btn-retour:active { transform: translateY(2px); border-bottom-width: 2px; }
+
+    .titre-page {
+      font-family: var(--font-titre);
+      font-size: clamp(0.65rem, 2.5vw, 0.9rem);
+      color: var(--brun);
+      letter-spacing: 1px;
+      line-height: 1.6;
+    }
+
+    /* ── Conteneur ── */
+    .conteneur {
+      width: 100%;
+      max-width: 680px;
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+    }
+
+    /* ── Carte générique ── */
+    .carte {
+      background: var(--beige-light);
+      border: 2px solid var(--gris-dark);
+      border-bottom: 5px solid var(--gris-dark);
+      border-radius: var(--rayon-lg);
+      padding: 1.4rem 1.5rem;
+      animation: apparition 0.4s ease both;
+    }
+
+    .carte-titre {
+      font-family: var(--font-titre);
+      font-size: 0.6rem;
+      color: var(--brun);
+      letter-spacing: 1px;
+      margin-bottom: 1rem;
+      padding-bottom: 0.6rem;
+      border-bottom: 1px dashed var(--gris-light);
+    }
+
+    .carte-texte {
+      font-family: var(--font-texte);
+      font-size: 1.2rem;
+      color: var(--gris-dark);
+      line-height: 1.6;
+    }
+
+    .carte-texte + .carte-texte {
+      margin-top: 0.6rem;
+    }
+
+    /* ── Écran "cartouche" ── */
+    .cartouche {
+      background: #2a2a1e;
+      border: 4px solid var(--gris-dark);
+      border-radius: var(--rayon-lg);
+      padding: 1.8rem 1.5rem;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      box-shadow: inset 0 0 40px rgba(0,0,0,0.5), 0 3px 0 var(--gris-dark);
+      animation: apparition 0.4s 0.1s ease both;
+    }
+
+    .cartouche::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(0deg,
+        transparent, transparent 3px,
+        rgba(0,0,0,0.12) 3px, rgba(0,0,0,0.12) 4px);
+      pointer-events: none;
+    }
+
+    .cartouche-logo {
+      font-family: var(--font-titre);
+      font-size: clamp(1rem, 4vw, 1.5rem);
+      color: #b8d060;
+      letter-spacing: 3px;
+      text-shadow: 0 0 12px rgba(180,210,80,0.6), 3px 3px 0 rgba(0,0,0,0.5);
+      line-height: 1.6;
+      margin-bottom: 0.5rem;
+    }
+
+    .cartouche-version {
+      font-family: var(--font-texte);
+      font-size: 1.1rem;
+      color: #607030;
+      letter-spacing: 2px;
+    }
+
+    /* ── Liste de technologies ── */
+    .tech-liste {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 0.7rem;
+      margin-top: 1rem;
+    }
+
+    .tech-item {
+      background: var(--beige);
+      border: 1px solid var(--gris-light);
+      border-bottom: 3px solid var(--gris);
+      border-radius: var(--rayon);
+      padding: 0.7rem 0.8rem;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-family: var(--font-texte);
+      font-size: 1.1rem;
+      color: var(--brun);
+    }
+
+    .tech-item .icone { font-size: 1.3rem; }
+
+    /* ── Catégories ── */
+    .categories-liste {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      margin-top: 0.8rem;
+    }
+
+    .categorie-ligne {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      padding: 0.6rem 0.8rem;
+      background: var(--beige);
+      border: 1px solid var(--gris-light);
+      border-radius: var(--rayon);
+      font-family: var(--font-texte);
+      font-size: 1.2rem;
+      color: var(--brun);
+    }
+
+    .categorie-ligne .barre {
+      flex: 1;
+      height: 4px;
+      border-radius: 2px;
+      background: var(--gris-light);
+    }
+
+    .categorie-ligne .nb {
+      font-family: var(--font-titre);
+      font-size: 0.5rem;
+      color: var(--gris-dark);
+    }
+
+    /* ── Règles du jeu ── */
+    .regles-liste {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      margin-top: 0.8rem;
+    }
+
+    .regle {
+      display: flex;
+      gap: 0.8rem;
+      align-items: flex-start;
+      font-family: var(--font-texte);
+      font-size: 1.2rem;
+      color: var(--gris-dark);
+      line-height: 1.4;
+    }
+
+    .regle .numero {
+      font-family: var(--font-titre);
+      font-size: 0.55rem;
+      color: var(--rouge);
+      background: #fde8e8;
+      border: 1px solid var(--rouge);
+      border-radius: var(--rayon);
+      padding: 0.2rem 0.45rem;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    /* ── Petit accordion FAQ (le seul vrai JS de cette page) ── */
+    .faq-liste {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      margin-top: 0.8rem;
+    }
+
+    .faq-item {
+      border: 1px solid var(--gris-light);
+      border-radius: var(--rayon);
+      overflow: hidden;
+    }
+
+    .faq-question {
+      width: 100%;
+      background: var(--beige);
+      border: none;
+      padding: 0.8rem 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      font-family: var(--font-texte);
+      font-size: 1.2rem;
+      color: var(--brun);
+      text-align: left;
+      transition: background 0.15s;
+    }
+
+    .faq-question:hover { background: var(--beige-dark); }
+
+    .faq-fleche {
+      font-size: 0.8rem;
+      transition: transform 0.25s;
+      flex-shrink: 0;
+      margin-left: 0.5rem;
+    }
+
+    .faq-item.ouvert .faq-fleche { transform: rotate(180deg); }
+
+    .faq-reponse {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.3s ease, padding 0.3s ease;
+      font-family: var(--font-texte);
+      font-size: 1.15rem;
+      color: var(--gris-dark);
+      line-height: 1.5;
+      padding: 0 1rem;
+      background: var(--beige-light);
+    }
+
+    .faq-item.ouvert .faq-reponse {
+      max-height: 200px;
+      padding: 0.8rem 1rem;
+    }
+
+    /* ── Bouton jouer final ── */
+    .btn-jouer {
+      display: block;
+      width: 100%;
+      background: var(--rouge);
+      color: #fff;
+      font-family: var(--font-titre);
+      font-size: 0.7rem;
+      text-align: center;
+      text-decoration: none;
+      padding: 1rem;
+      border-radius: var(--rayon);
+      border-bottom: 5px solid var(--rouge-dark);
+      letter-spacing: 2px;
+      box-shadow: 3px 3px 0 var(--rouge-dark);
+      transition: transform 0.08s, box-shadow 0.08s;
+      animation: apparition 0.4s 0.6s ease both;
+    }
+
+    .btn-jouer:hover  { transform: translateY(-2px); box-shadow: 5px 5px 0 var(--rouge-dark); }
+    .btn-jouer:active { transform: translateY(2px); border-bottom-width: 2px; box-shadow: none; }
+
+    /* ── Pied de page ── */
+    .pied {
+      text-align: center;
+      font-family: var(--font-texte);
+      font-size: 1rem;
+      color: var(--gris-light);
+      margin-top: 0.5rem;
+      letter-spacing: 1px;
+      animation: apparition 0.4s 0.7s ease both;
+    }
+
+    @keyframes apparition {
+      from { opacity: 0; transform: translateY(14px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- En-tête -->
+  <header class="entete">
+    <a href="index.html" class="btn-retour">◀ ACCUEIL</a>
+    <h1 class="titre-page">ℹ️ À PROPOS</h1>
+  </header>
+
+  <div class="conteneur">
+
+    <!-- Logo / cartouche -->
+    <div class="cartouche" style="animation-delay: 0s">
+      <p class="cartouche-logo">RETRO<br>QUIZ</p>
+      <p class="cartouche-version">VERSION 1.0 — 2026</p>
+    </div>
+
+    <!-- Présentation -->
+    <div class="carte" style="animation-delay: 0.1s">
+      <h2 class="carte-titre">LE PROJET</h2>
+      <p class="carte-texte">
+        RetroQuiz est un quiz sur le rétro gaming, conçu entièrement en HTML, CSS et JavaScript vanilla — sans framework, sans librairie externe.
+      </p>
+      <p class="carte-texte">
+        Ce projet a été construit pas à pas comme exercice d'apprentissage du JavaScript : DOM, événements, timer, localStorage, tableaux, objets… tout y est !
+      </p>
+    </div>
+
+    <!-- Technologies -->
+    <div class="carte" style="animation-delay: 0.15s">
+      <h2 class="carte-titre">CONSTRUIT AVEC</h2>
+      <div class="tech-liste">
+        <div class="tech-item"><span class="icone">🧱</span> HTML5</div>
+        <div class="tech-item"><span class="icone">🎨</span> CSS3</div>
+        <div class="tech-item"><span class="icone">⚡</span> JavaScript</div>
+        <div class="tech-item"><span class="icone">💾</span> localStorage</div>
+        <div class="tech-item"><span class="icone">🔤</span> Google Fonts</div>
+        <div class="tech-item"><span class="icone">🕹️</span> Beaucoup de nostalgie</div>
+      </div>
+    </div>
+
+    <!-- Catégories -->
+    <div class="carte" style="animation-delay: 0.2s">
+      <h2 class="carte-titre">LES CATÉGORIES</h2>
+      <div class="categories-liste">
+        <div class="categorie-ligne">
+          🕹️ Arcade
+          <div class="barre"></div>
+          <span class="nb">15 Q</span>
+        </div>
+        <div class="categorie-ligne">
+          🍄 NES / SNES
+          <div class="barre"></div>
+          <span class="nb">15 Q</span>
+        </div>
+        <div class="categorie-ligne">
+          🦔 Sega
+          <div class="barre"></div>
+          <span class="nb">15 Q</span>
+        </div>
+        <div class="categorie-ligne">
+          💾 PC Rétro
+          <div class="barre"></div>
+          <span class="nb">15 Q</span>
+        </div>
+        <div class="categorie-ligne">
+          🎲 Mix Rétro
+          <div class="barre"></div>
+          <span class="nb">20 Q</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Règles -->
+    <div class="carte" style="animation-delay: 0.25s">
+      <h2 class="carte-titre">COMMENT JOUER</h2>
+      <div class="regles-liste">
+        <div class="regle">
+          <span class="numero">01</span>
+          Choisis une catégorie sur la page d'accueil.
+        </div>
+        <div class="regle">
+          <span class="numero">02</span>
+          Réponds à 10 questions — QCM ou Vrai/Faux — en moins de 20 secondes chacune.
+        </div>
+        <div class="regle">
+          <span class="numero">03</span>
+          Plus tu réponds vite, plus tu gagnes de points (jusqu'à 200 pts par question).
+        </div>
+        <div class="regle">
+          <span class="numero">04</span>
+          À la fin, entre ton pseudo pour rejoindre le Hall of Fame !
+        </div>
+      </div>
+    </div>
+
+    <!-- FAQ accordéon -->
+    <div class="carte" style="animation-delay: 0.3s">
+      <h2 class="carte-titre">FAQ</h2>
+      <div class="faq-liste" id="faq">
+
+        <div class="faq-item">
+          <button class="faq-question">
+            Mes scores sont-ils sauvegardés si je ferme le navigateur ?
+            <span class="faq-fleche">▼</span>
+          </button>
+          <div class="faq-reponse">
+            Oui ! Les scores sont sauvegardés dans le localStorage de ton navigateur. Ils persistent même après fermeture, sauf si tu vides le cache ou cliques sur "Effacer" dans le classement.
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-question">
+            Les questions sont-elles toujours dans le même ordre ?
+            <span class="faq-fleche">▼</span>
+          </button>
+          <div class="faq-reponse">
+            Non ! À chaque partie, les questions sont mélangées aléatoirement grâce à l'algorithme de Fisher-Yates. Les choix de réponse (QCM) sont aussi mélangés.
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-question">
+            Comment est calculé le score ?
+            <span class="faq-fleche">▼</span>
+          </button>
+          <div class="faq-reponse">
+            Chaque bonne réponse vaut 100 pts de base, plus 5 pts par seconde restante sur le timer. Répondre en 1 seconde = 200 pts max. Les mauvaises réponses ne donnent rien.
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-question">
+            Le quiz fonctionne-t-il sans connexion internet ?
+            <span class="faq-fleche">▼</span>
+          </button>
+          <div class="faq-reponse">
+            Presque ! La seule dépendance externe est Google Fonts (les polices pixelisées). Sans connexion, le quiz fonctionne mais avec des polices système standard.
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Bouton jouer -->
+    <a href="categories.html" class="btn-jouer">▶ LANCER UNE PARTIE</a>
+
+    <p class="pied">© 2026 RetroQuiz — Fait avec ❤️ et beaucoup de cartouches</p>
+
+  </div>
+
+
+  <script>
+    /*
+     * ─────────────────────────────────────────
+     *  FAQ ACCORDÉON — le seul JS de cette page
+     * ─────────────────────────────────────────
+     *
+     *  Principe : quand on clique sur une question,
+     *  on bascule la classe "ouvert" sur le parent .faq-item.
+     *  Le CSS se charge du reste (transition max-height).
+     *
+     *  Nouveau concept : this
+     *  Dans un addEventListener, "this" désigne
+     *  l'élément sur lequel l'écouteur est attaché.
+     * ─────────────────────────────────────────
+     */
+
+    const questions = document.querySelectorAll('.faq-question');
+
+    questions.forEach(function(btn) {
+      btn.addEventListener('click', function() {
+
+        /* On remonte au parent .faq-item */
+        const item = btn.closest('.faq-item');
+        /*
+         * .closest(selector) remonte dans le DOM
+         * jusqu'à trouver le premier ancêtre qui correspond.
+         * Très pratique pour naviguer dans la structure HTML.
+         */
+
+        const estOuvert = item.classList.contains('ouvert');
+
+        /* Ferme tous les items ouverts */
+        document.querySelectorAll('.faq-item.ouvert').forEach(function(autreItem) {
+          autreItem.classList.remove('ouvert');
+        });
+
+        /* Si l'item cliqué était fermé, on l'ouvre */
+        if (!estOuvert) {
+          item.classList.add('ouvert');
+        }
+        /*
+         * Résultat : un seul item ouvert à la fois.
+         * Si on clique sur celui qui est déjà ouvert, il se ferme.
+         */
+
+      });
+    });
+
+  </script>
+
+</body>
+</html>

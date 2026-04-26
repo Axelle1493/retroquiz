@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RetroQuiz — Choisir une catégorie</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ── Variables (identiques à index.html) ── */
+    :root {
+      --beige:       #e8e0cc;
+      --beige-dark:  #d4c9b0;
+      --beige-light: #f2ede0;
+      --gris:        #9b9486;
+      --gris-dark:   #6b6560;
+      --gris-light:  #c2bbb0;
+      --brun:        #5c4f3a;
+      --rouge:       #c0392b;
+      --rouge-dark:  #96281b;
+      --jaune:       #d4a017;
+      --ombre:       rgba(60, 50, 35, 0.18);
+
+      --font-titre: 'Press Start 2P', monospace;
+      --font-texte: 'VT323', monospace;
+      --rayon:      4px;
+      --rayon-lg:   8px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      background-color: var(--beige);
+      background-image:
+        repeating-linear-gradient(0deg, transparent, transparent 28px,
+          rgba(140,120,80,0.06) 28px, rgba(140,120,80,0.06) 29px),
+        repeating-linear-gradient(90deg, transparent, transparent 28px,
+          rgba(140,120,80,0.04) 28px, rgba(140,120,80,0.04) 29px);
+      font-family: var(--font-texte);
+      color: var(--brun);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2rem 1rem 3rem;
+    }
+
+    /* ── En-tête ── */
+    .entete {
+      width: 100%;
+      max-width: 680px;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1.8rem;
+      animation: glisser 0.5s ease both;
+    }
+
+    .btn-retour {
+      font-family: var(--font-titre);
+      font-size: 0.5rem;
+      color: var(--brun);
+      text-decoration: none;
+      background: var(--beige-dark);
+      border: 2px solid var(--gris-dark);
+      border-bottom: 4px solid var(--gris-dark);
+      padding: 0.6rem 0.8rem;
+      border-radius: var(--rayon);
+      transition: transform 0.08s;
+      white-space: nowrap;
+    }
+    .btn-retour:hover  { transform: translateY(-1px); }
+    .btn-retour:active { transform: translateY(2px); border-bottom-width: 2px; }
+
+    .titre-page {
+      font-family: var(--font-titre);
+      font-size: clamp(0.6rem, 2.5vw, 0.85rem);
+      color: var(--brun);
+      letter-spacing: 1px;
+      line-height: 1.6;
+    }
+
+    /* ── Instruction ── */
+    .instruction {
+      font-family: var(--font-texte);
+      font-size: 1.3rem;
+      color: var(--gris-dark);
+      text-align: center;
+      margin-bottom: 1.5rem;
+      letter-spacing: 1px;
+      animation: glisser 0.5s 0.1s ease both;
+    }
+
+    /* ── Grille des catégories ── */
+    .grille {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1rem;
+      width: 100%;
+      max-width: 680px;
+    }
+
+    /* ── Carte catégorie ── */
+    .carte {
+      background: var(--beige-light);
+      border: 3px solid var(--gris-dark);
+      border-radius: var(--rayon-lg);
+      border-bottom: 6px solid var(--gris-dark);
+      padding: 1.4rem 1.2rem;
+      cursor: pointer;
+      transition: transform 0.1s, box-shadow 0.1s, border-bottom 0.1s;
+      position: relative;
+      overflow: hidden;
+      animation: glisser 0.5s ease both;
+
+      /* Chaque carte arrive avec un léger décalage */
+      /* Le délai est défini via l'attribut style dans le HTML */
+    }
+
+    .carte::before {
+      /* Barre de couleur en haut de chaque carte */
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 5px;
+      background: var(--couleur-carte, var(--gris));
+      border-radius: var(--rayon-lg) var(--rayon-lg) 0 0;
+    }
+
+    .carte:hover {
+      transform: translateY(-4px);
+      box-shadow: 4px 8px 0 var(--gris-dark);
+    }
+
+    .carte:active {
+      transform: translateY(2px);
+      border-bottom-width: 3px;
+      box-shadow: none;
+    }
+
+    /* ── Contenu de la carte ── */
+    .carte-icone {
+      font-size: 2.2rem;
+      display: block;
+      margin-bottom: 0.6rem;
+    }
+
+    .carte-titre {
+      font-family: var(--font-titre);
+      font-size: 0.65rem;
+      color: var(--brun);
+      letter-spacing: 1px;
+      margin-bottom: 0.5rem;
+      line-height: 1.6;
+    }
+
+    .carte-desc {
+      font-family: var(--font-texte);
+      font-size: 1.15rem;
+      color: var(--gris-dark);
+      line-height: 1.4;
+    }
+
+    .carte-nb {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      font-family: var(--font-texte);
+      font-size: 1rem;
+      color: var(--gris-light);
+      letter-spacing: 0;
+    }
+
+    /* ── Carte "Tout mélanger" (spéciale) ── */
+    .carte-speciale {
+      grid-column: 1 / -1;         /* prend toute la largeur */
+      background: var(--brun);
+      border-color: #3a2e1e;
+      border-bottom-color: #2a1e10;
+    }
+
+    .carte-speciale .carte-titre { color: var(--beige); }
+    .carte-speciale .carte-desc  { color: var(--beige-dark); }
+    .carte-speciale .carte-nb    { color: rgba(255,255,255,0.2); }
+    .carte-speciale::before { background: var(--jaune); }
+
+    /* ── Animation d'entrée ── */
+    @keyframes glisser {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── Indication sélection ── */
+    .carte.selectionnee {
+      border-color: var(--rouge);
+      border-bottom-color: var(--rouge-dark);
+    }
+    .carte.selectionnee::after {
+      content: '✓ CHOISI !';
+      position: absolute;
+      inset: 0;
+      background: rgba(192, 57, 43, 0.85);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-titre);
+      font-size: 1rem;
+      color: #fff;
+      border-radius: var(--rayon);
+      letter-spacing: 2px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- En-tête -->
+  <header class="entete">
+    <a href="index.html" class="btn-retour">◀ RETOUR</a>
+    <h1 class="titre-page">Choisir<br>une catégorie</h1>
+  </header>
+
+  <p class="instruction">— Sélectionne ton terrain de jeu —</p>
+
+  <!-- Grille des catégories -->
+  <div class="grille" id="grille-categories">
+
+    <div class="carte"
+         style="--couleur-carte:#e8a020; animation-delay: 0.1s"
+         data-categorie="arcade">
+      <span class="carte-icone">🕹️</span>
+      <span class="carte-nb">15 Q</span>
+      <h2 class="carte-titre">Arcade</h2>
+      <p class="carte-desc">Pac-Man, Space Invaders, Donkey Kong… Les bornes qui ont tout commencé.</p>
+    </div>
+
+    <div class="carte"
+         style="--couleur-carte:#3a8fc0; animation-delay: 0.18s"
+         data-categorie="nintendo">
+      <span class="carte-icone">🍄</span>
+      <span class="carte-nb">15 Q</span>
+      <h2 class="carte-titre">NES / SNES</h2>
+      <p class="carte-desc">Mario, Zelda, Metroid, Kirby… L'âge d'or des cartouches Nintendo.</p>
+    </div>
+
+    <div class="carte"
+         style="--couleur-carte:#2a8a50; animation-delay: 0.26s"
+         data-categorie="sega">
+      <span class="carte-icone">🦔</span>
+      <span class="carte-nb">15 Q</span>
+      <h2 class="carte-titre">Sega</h2>
+      <p class="carte-desc">Sonic, Streets of Rage, Golden Axe… La guerre des consoles fait rage.</p>
+    </div>
+
+    <div class="carte"
+         style="--couleur-carte:#9060c0; animation-delay: 0.34s"
+         data-categorie="pc">
+      <span class="carte-icone">💾</span>
+      <span class="carte-nb">15 Q</span>
+      <h2 class="carte-titre">PC Rétro</h2>
+      <p class="carte-desc">DOS, Amiga, point & click… La grande époque des disquettes et des CD-ROM.</p>
+    </div>
+
+    <div class="carte carte-speciale"
+         style="animation-delay: 0.42s"
+         data-categorie="mix">
+      <span class="carte-icone">🎲</span>
+      <span class="carte-nb">20 Q</span>
+      <h2 class="carte-titre">★ Mix Rétro — Tout mélanger ★</h2>
+      <p class="carte-desc">Questions piochées dans toutes les catégories. Pour les vrais experts !</p>
+    </div>
+
+  </div>
+
+  <script>
+    /*
+     * ──────────────────────────────────────────
+     *  TON PREMIER JAVASCRIPT — lis bien !
+     * ──────────────────────────────────────────
+     *
+     *  Objectif : quand on clique sur une carte,
+     *  1. on retient la catégorie choisie
+     *  2. on redirige vers quiz.html
+     *
+     *  Concepts utilisés ici :
+     *  - document.querySelectorAll()  → sélectionner des éléments
+     *  - forEach()                    → boucler sur une liste
+     *  - addEventListener('click')    → écouter un clic
+     *  - dataset                      → lire les data-* du HTML
+     *  - localStorage                 → sauvegarder dans le navigateur
+     *  - classList                    → ajouter/enlever une classe CSS
+     *  - setTimeout()                 → attendre avant d'agir
+     * ──────────────────────────────────────────
+     */
+
+    // 1. On récupère TOUTES les cartes dans une liste
+    const cartes = document.querySelectorAll('.carte');
+    //    → querySelectorAll retourne une NodeList (comme un tableau)
+    //      de tous les éléments qui ont la classe "carte"
+
+    // 2. On boucle sur chaque carte pour lui ajouter un écouteur de clic
+    cartes.forEach(function(carte) {
+      //  ↑ forEach appelle cette fonction une fois par carte
+      //    "carte" représente la carte en cours
+
+      carte.addEventListener('click', function() {
+        //  ↑ addEventListener écoute l'événement 'click' sur cet élément
+        //    et exécute la fonction quand ça arrive
+
+        // 3. On lit la valeur de data-categorie="..." dans le HTML
+        const categorie = carte.dataset.categorie;
+        //    ↑ dataset transforme data-categorie en carte.dataset.categorie
+
+        // 4. On sauvegarde le choix dans localStorage
+        //    localStorage = mémoire persistante du navigateur
+        //    Elle survit aux changements de page !
+        localStorage.setItem('categorie', categorie);
+
+        // 5. Effet visuel : on ajoute la classe CSS "selectionnee"
+        carte.classList.add('selectionnee');
+
+        // 6. On attend 600ms puis on redirige vers le quiz
+        setTimeout(function() {
+          window.location.href = 'quiz.html';
+        }, 600);
+        //  ↑ setTimeout(fonction, délai_en_ms)
+        //    Ici 600ms = 0,6 seconde — le temps de voir l'effet ✓
+
+      });
+    });
+
+    // ──────────────────────────────────────────
+    //  RÉSUMÉ : ce que le navigateur fait
+    //  quand tu cliques sur "Arcade" :
+    //
+    //  clic → lecture de data-categorie ("arcade")
+    //       → sauvegarde dans localStorage
+    //       → affichage du ✓ (classe CSS)
+    //       → attente 600ms
+    //       → navigation vers quiz.html
+    // ──────────────────────────────────────────
+  </script>
+
+</body>
+</html>

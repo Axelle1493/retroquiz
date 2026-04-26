@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RetroQuiz — Le Quiz du Rétro Gaming</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323:wght@400&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ── Variables globales (réutilisables sur toutes les pages) ── */
+    :root {
+      --beige:       #e8e0cc;
+      --beige-dark:  #d4c9b0;
+      --beige-light: #f2ede0;
+      --gris:        #9b9486;
+      --gris-dark:   #6b6560;
+      --gris-light:  #c2bbb0;
+      --brun:        #5c4f3a;
+      --rouge:       #c0392b;
+      --rouge-dark:  #96281b;
+      --jaune:       #d4a017;
+      --ombre:       rgba(60, 50, 35, 0.18);
+
+      --font-titre:  'Press Start 2P', monospace;
+      --font-texte:  'VT323', monospace;
+
+      --rayon:       4px;
+      --rayon-lg:    8px;
+    }
+
+    /* ── Reset minimal ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    /* ── Body — texture papier vieilli ── */
+    body {
+      min-height: 100vh;
+      background-color: var(--beige);
+      background-image:
+        repeating-linear-gradient(
+          0deg,
+          transparent,
+          transparent 28px,
+          rgba(140, 120, 80, 0.06) 28px,
+          rgba(140, 120, 80, 0.06) 29px
+        ),
+        repeating-linear-gradient(
+          90deg,
+          transparent,
+          transparent 28px,
+          rgba(140, 120, 80, 0.04) 28px,
+          rgba(140, 120, 80, 0.04) 29px
+        );
+      font-family: var(--font-texte);
+      color: var(--brun);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1rem;
+      cursor: default;
+    }
+
+    /* ── Conteneur principal — style boîtier console ── */
+    .console {
+      width: 100%;
+      max-width: 680px;
+      background: var(--beige-light);
+      border: 3px solid var(--gris-dark);
+      border-radius: 12px 12px 28px 28px;
+      box-shadow:
+        inset 0 2px 0 rgba(255,255,255,0.6),
+        inset 0 -4px 0 var(--beige-dark),
+        6px 10px 0 var(--gris-dark),
+        0 0 0 1px var(--gris);
+      padding: 2.5rem 2rem 3rem;
+      position: relative;
+      animation: apparition 0.6s ease both;
+    }
+
+    @keyframes apparition {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── Pastilles décoratives du boîtier ── */
+    .console::before,
+    .console::after {
+      content: '';
+      position: absolute;
+      bottom: 1.4rem;
+      width: 14px; height: 14px;
+      border-radius: 50%;
+      border: 2px solid var(--gris-dark);
+      background: var(--beige-dark);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.4);
+    }
+    .console::before { left: 1.6rem; }
+    .console::after  { right: 1.6rem; }
+
+    /* ── Bande décorative haut du boîtier ── */
+    .bandeau {
+      background: var(--gris-dark);
+      height: 8px;
+      border-radius: 6px 6px 0 0;
+      margin: -2.5rem -2rem 2rem;
+      opacity: 0.5;
+    }
+
+    /* ── Écran simulé ── */
+    .ecran {
+      background: #2a2a1e;
+      border: 4px solid var(--gris-dark);
+      border-radius: var(--rayon-lg);
+      padding: 2rem 1.5rem;
+      margin-bottom: 2rem;
+      box-shadow:
+        inset 0 0 40px rgba(0,0,0,0.5),
+        inset 0 0 8px rgba(180,200,100,0.08),
+        0 3px 0 var(--gris-dark);
+      position: relative;
+      overflow: hidden;
+      animation: apparition 0.6s 0.15s ease both;
+    }
+
+    /* scanlines CRT légères */
+    .ecran::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 3px,
+        rgba(0,0,0,0.12) 3px,
+        rgba(0,0,0,0.12) 4px
+      );
+      pointer-events: none;
+      border-radius: var(--rayon);
+    }
+
+    /* ── Titre principal ── */
+    .titre-jeu {
+      font-family: var(--font-titre);
+      font-size: clamp(1.1rem, 4vw, 1.6rem);
+      color: #b8d060;
+      text-align: center;
+      line-height: 1.7;
+      text-shadow:
+        0 0 10px rgba(180, 210, 80, 0.6),
+        3px 3px 0 rgba(0,0,0,0.5);
+      letter-spacing: 2px;
+      animation: clignoter 3s step-end infinite;
+    }
+
+    @keyframes clignoter {
+      0%, 90%, 100% { opacity: 1; }
+      95%            { opacity: 0.3; }
+    }
+
+    .titre-sous {
+      font-family: var(--font-texte);
+      font-size: 1.4rem;
+      color: #88a040;
+      text-align: center;
+      margin-top: 0.8rem;
+      letter-spacing: 1px;
+    }
+
+    /* ── Séparateur pixel ── */
+    .pixel-line {
+      border: none;
+      border-top: 2px dashed rgba(184, 208, 96, 0.3);
+      margin: 1.2rem 0;
+    }
+
+    /* ── Stats rapides (INSERT COIN style) ── */
+    .stats-ecran {
+      display: flex;
+      justify-content: space-around;
+      margin-top: 1rem;
+    }
+
+    .stat-item {
+      text-align: center;
+      color: #c8d890;
+      font-family: var(--font-texte);
+      font-size: 1.1rem;
+      line-height: 1.4;
+    }
+
+    .stat-item span {
+      display: block;
+      color: #b8d060;
+      font-size: 1.5rem;
+    }
+
+    /* ── Bouton JOUER ── */
+    .btn-jouer {
+      display: block;
+      width: 100%;
+      background: var(--rouge);
+      color: #fff;
+      font-family: var(--font-titre);
+      font-size: 0.95rem;
+      text-align: center;
+      text-decoration: none;
+      padding: 1rem 1.5rem;
+      border: none;
+      border-radius: var(--rayon);
+      border-bottom: 5px solid var(--rouge-dark);
+      cursor: pointer;
+      letter-spacing: 2px;
+      box-shadow: 3px 3px 0 var(--rouge-dark);
+      transition: transform 0.08s, box-shadow 0.08s, border-bottom 0.08s;
+      animation: apparition 0.6s 0.35s ease both;
+      margin-bottom: 1rem;
+    }
+
+    .btn-jouer:hover {
+      background: #d94030;
+      transform: translateY(-2px);
+      box-shadow: 5px 5px 0 var(--rouge-dark);
+    }
+
+    .btn-jouer:active {
+      transform: translateY(2px);
+      border-bottom: 2px solid var(--rouge-dark);
+      box-shadow: 1px 1px 0 var(--rouge-dark);
+    }
+
+    /* ── Boutons secondaires ── */
+    .boutons-secondaires {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+      animation: apparition 0.6s 0.45s ease both;
+    }
+
+    .btn-sec {
+      background: var(--beige-dark);
+      color: var(--brun);
+      font-family: var(--font-titre);
+      font-size: 0.6rem;
+      text-align: center;
+      text-decoration: none;
+      padding: 0.8rem 0.5rem;
+      border: 2px solid var(--gris-dark);
+      border-radius: var(--rayon);
+      border-bottom: 4px solid var(--gris-dark);
+      cursor: pointer;
+      letter-spacing: 1px;
+      transition: transform 0.08s, background 0.1s;
+    }
+
+    .btn-sec:hover {
+      background: var(--beige);
+      transform: translateY(-1px);
+    }
+
+    .btn-sec:active {
+      transform: translateY(2px);
+      border-bottom: 2px solid var(--gris-dark);
+    }
+
+    /* ── Pied de page console ── */
+    .pied-console {
+      text-align: center;
+      margin-top: 1.8rem;
+      font-family: var(--font-texte);
+      font-size: 1rem;
+      color: var(--gris-dark);
+      letter-spacing: 1px;
+      animation: apparition 0.6s 0.55s ease both;
+    }
+
+    /* ── Croix directionnelle déco ── */
+    .dpad {
+      position: relative;
+      left: auto;
+      transform: none;
+      margin: 1rem auto 0.5rem;
+      width: 44px;
+      height: 44px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      gap: 2px;
+    }
+
+    .dpad-part {
+      background: var(--gris-dark);
+      border-radius: 2px;
+    }
+
+    .dpad-center { border-radius: 3px; }
+  </style>
+</head>
+<body>
+
+  <div class="console">
+    <div class="bandeau"></div>
+
+    <!-- Écran -->
+    <div class="ecran">
+      <h1 class="titre-jeu">RETRO<br>QUIZ</h1>
+      <p class="titre-sous">Le quiz du rétro gaming</p>
+
+      <hr class="pixel-line" />
+
+      <div class="stats-ecran">
+        <div class="stat-item">
+          <span>60+</span>
+          questions
+        </div>
+        <div class="stat-item">
+          <span>5</span>
+          catégories
+        </div>
+        <div class="stat-item">
+          <span>∞</span>
+          nostalgie
+        </div>
+      </div>
+    </div>
+
+    <!-- Bouton principal -->
+    <a href="categories.html" class="btn-jouer">▶ INSERT COIN</a>
+
+    <!-- Boutons secondaires -->
+    <div class="boutons-secondaires">
+      <a href="highscores.html" class="btn-sec">🏆 HIGH SCORES</a>
+      <a href="apropos.html"    class="btn-sec">ℹ️ À PROPOS</a>
+    </div>
+
+    <!-- Croix déco -->
+    <div class="dpad" aria-hidden="true">
+      <div></div>
+      <div class="dpad-part"></div>
+      <div></div>
+      <div class="dpad-part"></div>
+      <div class="dpad-part dpad-center"></div>
+      <div class="dpad-part"></div>
+      <div></div>
+      <div class="dpad-part"></div>
+      <div></div>
+    </div>
+
+    <p class="pied-console">© 2026 — RETROQUIZ v1.0</p>
+  </div>
+
+</body>
+</html>

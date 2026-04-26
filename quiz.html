@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RetroQuiz — En jeu !</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --beige:       #e8e0cc;
+      --beige-dark:  #d4c9b0;
+      --beige-light: #f2ede0;
+      --gris:        #9b9486;
+      --gris-dark:   #6b6560;
+      --gris-light:  #c2bbb0;
+      --brun:        #5c4f3a;
+      --rouge:       #c0392b;
+      --rouge-dark:  #96281b;
+      --vert:        #2a7a40;
+      --vert-dark:   #1a5a28;
+      --jaune:       #d4a017;
+      --font-titre:  'Press Start 2P', monospace;
+      --font-texte:  'VT323', monospace;
+      --rayon:       4px;
+      --rayon-lg:    8px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      background-color: var(--beige);
+      background-image:
+        repeating-linear-gradient(0deg, transparent, transparent 28px,
+          rgba(140,120,80,0.06) 28px, rgba(140,120,80,0.06) 29px),
+        repeating-linear-gradient(90deg, transparent, transparent 28px,
+          rgba(140,120,80,0.04) 28px, rgba(140,120,80,0.04) 29px);
+      font-family: var(--font-texte);
+      color: var(--brun);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 1.5rem 1rem 3rem;
+    }
+
+    /* ── HUD — barre du haut ── */
+    .hud {
+      width: 100%;
+      max-width: 680px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1.2rem;
+    }
+
+    .hud-score, .hud-question {
+      font-family: var(--font-titre);
+      font-size: 0.55rem;
+      letter-spacing: 1px;
+    }
+
+    .hud-score   { text-align: left; }
+    .hud-question { text-align: right; color: var(--gris-dark); }
+
+    .hud-score span,
+    .hud-question span {
+      display: block;
+      font-size: 1rem;
+      font-family: var(--font-texte);
+      color: var(--brun);
+    }
+
+    /* ── Timer central ── */
+    .timer-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .timer-chiffre {
+      font-family: var(--font-titre);
+      font-size: 1.4rem;
+      color: var(--brun);
+      transition: color 0.3s;
+      min-width: 2ch;
+      text-align: center;
+    }
+
+    .timer-chiffre.urgent { color: var(--rouge); }
+
+    .timer-barre-fond {
+      width: 80px;
+      height: 6px;
+      background: var(--beige-dark);
+      border-radius: 3px;
+      border: 1px solid var(--gris);
+      overflow: hidden;
+    }
+
+    .timer-barre {
+      height: 100%;
+      background: var(--brun);
+      border-radius: 3px;
+      transition: width 1s linear, background 0.3s;
+    }
+
+    .timer-barre.urgent { background: var(--rouge); }
+
+    /* ── Écran de jeu ── */
+    .ecran {
+      width: 100%;
+      max-width: 680px;
+      background: #2a2a1e;
+      border: 4px solid var(--gris-dark);
+      border-radius: var(--rayon-lg);
+      padding: 1.8rem 1.5rem;
+      margin-bottom: 1.2rem;
+      box-shadow:
+        inset 0 0 40px rgba(0,0,0,0.5),
+        inset 0 0 8px rgba(180,200,100,0.08),
+        0 3px 0 var(--gris-dark);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .ecran::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(0deg,
+        transparent, transparent 3px,
+        rgba(0,0,0,0.12) 3px, rgba(0,0,0,0.12) 4px);
+      pointer-events: none;
+    }
+
+    /* ── Badge type de question ── */
+    .badge-type {
+      display: inline-block;
+      font-family: var(--font-titre);
+      font-size: 0.45rem;
+      letter-spacing: 1px;
+      padding: 0.3rem 0.6rem;
+      border-radius: var(--rayon);
+      margin-bottom: 1rem;
+      border: 1px solid;
+    }
+
+    .badge-type.qcm    { color: #b8d060; border-color: #b8d060; }
+    .badge-type.vrai-faux { color: #e8a020; border-color: #e8a020; }
+
+    /* ── Texte de la question ── */
+    .question-texte {
+      font-family: var(--font-texte);
+      font-size: clamp(1.3rem, 3.5vw, 1.7rem);
+      color: #d8d0a8;
+      line-height: 1.5;
+      min-height: 4rem;
+    }
+
+    /* ── Barre de progression ── */
+    .progression-wrap {
+      width: 100%;
+      max-width: 680px;
+      margin-bottom: 1.2rem;
+    }
+
+    .progression-label {
+      font-family: var(--font-texte);
+      font-size: 1rem;
+      color: var(--gris-dark);
+      margin-bottom: 4px;
+    }
+
+    .progression-fond {
+      height: 8px;
+      background: var(--beige-dark);
+      border-radius: 4px;
+      border: 1px solid var(--gris);
+      overflow: hidden;
+    }
+
+    .progression-fill {
+      height: 100%;
+      background: var(--brun);
+      border-radius: 4px;
+      transition: width 0.4s ease;
+    }
+
+    /* ── Réponses ── */
+    .reponses {
+      width: 100%;
+      max-width: 680px;
+      display: grid;
+      gap: 0.7rem;
+    }
+
+    /* QCM : 2 colonnes sur grand écran */
+    .reponses.mode-qcm {
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    }
+
+    /* Vrai/Faux : 2 colonnes fixes */
+    .reponses.mode-vrai-faux {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .btn-reponse {
+      background: var(--beige-light);
+      border: 2px solid var(--gris-dark);
+      border-bottom: 5px solid var(--gris-dark);
+      border-radius: var(--rayon-lg);
+      padding: 1rem 1rem;
+      font-family: var(--font-texte);
+      font-size: 1.25rem;
+      color: var(--brun);
+      text-align: left;
+      cursor: pointer;
+      transition: transform 0.08s, box-shadow 0.08s;
+      line-height: 1.4;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .btn-reponse .lettre {
+      font-family: var(--font-titre);
+      font-size: 0.55rem;
+      background: var(--beige-dark);
+      border: 1px solid var(--gris);
+      border-radius: 3px;
+      padding: 0.2rem 0.35rem;
+      flex-shrink: 0;
+      color: var(--gris-dark);
+    }
+
+    .btn-reponse:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 2px 4px 0 var(--gris-dark);
+    }
+
+    .btn-reponse:active:not(:disabled) {
+      transform: translateY(2px);
+      border-bottom-width: 2px;
+    }
+
+    /* États après réponse */
+    .btn-reponse.bonne {
+      background: #d4f0d8;
+      border-color: var(--vert);
+      border-bottom-color: var(--vert-dark);
+      color: var(--vert-dark);
+    }
+
+    .btn-reponse.bonne .lettre {
+      background: var(--vert);
+      border-color: var(--vert-dark);
+      color: #fff;
+    }
+
+    .btn-reponse.mauvaise {
+      background: #f0d4d4;
+      border-color: var(--rouge);
+      border-bottom-color: var(--rouge-dark);
+      color: var(--rouge-dark);
+      opacity: 0.7;
+    }
+
+    .btn-reponse:disabled { cursor: not-allowed; }
+
+    /* Vrai/Faux : boutons centrés */
+    .reponses.mode-vrai-faux .btn-reponse {
+      justify-content: center;
+      text-align: center;
+      font-size: 1.5rem;
+      font-family: var(--font-titre);
+      font-size: 0.8rem;
+    }
+
+    /* ── Feedback ── */
+    .feedback {
+      width: 100%;
+      max-width: 680px;
+      margin-top: 0.8rem;
+      font-family: var(--font-texte);
+      font-size: 1.3rem;
+      min-height: 2rem;
+      color: var(--gris-dark);
+      text-align: center;
+      letter-spacing: 0.5px;
+      transition: opacity 0.2s;
+    }
+
+    .feedback.bonne  { color: var(--vert); }
+    .feedback.mauvaise { color: var(--rouge); }
+
+    /* ── Animation entrée question ── */
+    @keyframes entree {
+      from { opacity: 0; transform: translateX(20px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+
+    .animer { animation: entree 0.3s ease both; }
+  </style>
+</head>
+<body>
+
+  <!-- HUD -->
+  <div class="hud">
+    <div class="hud-score">
+      SCORE
+      <span id="affichage-score">0</span>
+    </div>
+
+    <div class="timer-wrap">
+      <div class="timer-chiffre" id="timer-chiffre">20</div>
+      <div class="timer-barre-fond">
+        <div class="timer-barre" id="timer-barre" style="width:100%"></div>
+      </div>
+    </div>
+
+    <div class="hud-question">
+      QUESTION
+      <span id="affichage-question">1 / 10</span>
+    </div>
+  </div>
+
+  <!-- Barre de progression -->
+  <div class="progression-wrap">
+    <div class="progression-label" id="progression-label">Question 1 sur 10</div>
+    <div class="progression-fond">
+      <div class="progression-fill" id="progression-fill" style="width:10%"></div>
+    </div>
+  </div>
+
+  <!-- Écran de jeu -->
+  <div class="ecran">
+    <div class="badge-type qcm" id="badge-type">QCM</div>
+    <p class="question-texte" id="question-texte">Chargement…</p>
+  </div>
+
+  <!-- Boutons de réponse -->
+  <div class="reponses mode-qcm" id="zone-reponses"></div>
+
+  <!-- Feedback -->
+  <p class="feedback" id="feedback"></p>
+
+
+  <script>
+    /*
+     * ═══════════════════════════════════════════
+     *  QUIZ.JS — Le cerveau du jeu
+     * ═══════════════════════════════════════════
+     *
+     *  Concepts JS abordés :
+     *  - Tableaux d'objets (nos questions)
+     *  - localStorage.getItem()
+     *  - Filtrer un tableau avec .filter()
+     *  - Mélanger un tableau (algorithme de Fisher-Yates)
+     *  - Fonctions réutilisables
+     *  - setInterval / clearInterval (le timer)
+     *  - Créer des éléments HTML en JS (createElement)
+     *  - Conditions if / else
+     * ═══════════════════════════════════════════
+     */
+
+
+    /* ─────────────────────────────────────────
+       1. LA BANQUE DE QUESTIONS
+       Un tableau d'objets. Chaque objet = une question.
+       Propriétés :
+         - categorie  : pour filtrer
+         - type       : 'qcm' ou 'vrai-faux'
+         - question   : le texte affiché
+         - reponses   : tableau des choix (QCM seulement)
+         - bonne      : la bonne réponse (texte exact)
+    ───────────────────────────────────────── */
+    const QUESTIONS = [
+
+      /* ── ARCADE ── */
+      {
+        categorie: 'arcade', type: 'qcm',
+        question: 'Quelle est la couleur du fantôme Blinky dans Pac-Man ?',
+        reponses: ['Rouge', 'Rose', 'Bleu', 'Orange'],
+        bonne: 'Rouge'
+      },
+      {
+        categorie: 'arcade', type: 'vrai-faux',
+        question: 'Dans Space Invaders, les aliens accélèrent au fur et à mesure qu\'il en reste moins.',
+        bonne: 'Vrai'
+      },
+      {
+        categorie: 'arcade', type: 'qcm',
+        question: 'Dans quel pays Donkey Kong a-t-il été créé ?',
+        reponses: ['USA', 'Japon', 'Corée', 'France'],
+        bonne: 'Japon'
+      },
+      {
+        categorie: 'arcade', type: 'vrai-faux',
+        question: 'Street Fighter II est sorti en arcade en 1991.',
+        bonne: 'Vrai'
+      },
+      {
+        categorie: 'arcade', type: 'qcm',
+        question: 'Quel personnage n\'apparaît PAS dans Mortal Kombat 1 ?',
+        reponses: ['Scorpion', 'Sub-Zero', 'Kitana', 'Liu Kang'],
+        bonne: 'Kitana'
+      },
+
+      /* ── NINTENDO ── */
+      {
+        categorie: 'nintendo', type: 'qcm',
+        question: 'Dans quel jeu apparaît Samus Aran pour la première fois ?',
+        reponses: ['Super Metroid', 'Metroid', 'Metroid Prime', 'Metroid Fusion'],
+        bonne: 'Metroid'
+      },
+      {
+        categorie: 'nintendo', type: 'vrai-faux',
+        question: 'The Legend of Zelda : A Link to the Past est sorti sur NES.',
+        bonne: 'Faux'
+      },
+      {
+        categorie: 'nintendo', type: 'qcm',
+        question: 'Combien de mondes compte Super Mario Bros. sur NES ?',
+        reponses: ['6', '7', '8', '9'],
+        bonne: '8'
+      },
+      {
+        categorie: 'nintendo', type: 'vrai-faux',
+        question: 'Kirby est rose dans tous ses jeux depuis ses débuts.',
+        bonne: 'Faux'
+      },
+      {
+        categorie: 'nintendo', type: 'qcm',
+        question: 'Quel est le vrai nom de Bowser au Japon ?',
+        reponses: ['Koopa', 'Kuppa', 'Daimao', 'Wart'],
+        bonne: 'Kuppa'
+      },
+
+      /* ── SEGA ── */
+      {
+        categorie: 'sega', type: 'qcm',
+        question: 'Sur quelle console Sonic the Hedgehog est-il apparu en premier ?',
+        reponses: ['Game Gear', 'Mega Drive', 'Saturn', 'Master System'],
+        bonne: 'Mega Drive'
+      },
+      {
+        categorie: 'sega', type: 'vrai-faux',
+        question: 'Alex Kidd était la mascotte officielle de Sega avant Sonic.',
+        bonne: 'Vrai'
+      },
+      {
+        categorie: 'sega', type: 'qcm',
+        question: 'Qui est le développeur principal de la saga Streets of Rage ?',
+        reponses: ['Yuji Naka', 'Keiji Inafune', 'Ancient', 'Treasure'],
+        bonne: 'Ancient'
+      },
+      {
+        categorie: 'sega', type: 'vrai-faux',
+        question: 'La Sega Saturn utilisait des cartouches de jeu.',
+        bonne: 'Faux'
+      },
+      {
+        categorie: 'sega', type: 'qcm',
+        question: 'Quel jeu Sega popularise le genre "beat \'em up" en 1986 ?',
+        reponses: ['Golden Axe', 'Altered Beast', 'Shinobi', 'Dynamite Headdy'],
+        bonne: 'Altered Beast'
+      },
+
+      /* ── PC RÉTRO ── */
+      {
+        categorie: 'pc', type: 'qcm',
+        question: 'Quel studio a créé la saga Monkey Island ?',
+        reponses: ['Sierra', 'LucasArts', 'Infocom', 'Interplay'],
+        bonne: 'LucasArts'
+      },
+      {
+        categorie: 'pc', type: 'vrai-faux',
+        question: 'DOOM (1993) permettait le jeu multijoueur en réseau local.',
+        bonne: 'Vrai'
+      },
+      {
+        categorie: 'pc', type: 'qcm',
+        question: 'Quel OS était standard pour jouer sur PC rétro dans les années 80 ?',
+        reponses: ['Windows 3.1', 'MS-DOS', 'OS/2', 'CP/M'],
+        bonne: 'MS-DOS'
+      },
+      {
+        categorie: 'pc', type: 'vrai-faux',
+        question: 'Myst (1993) était le jeu PC le plus vendu de son époque.',
+        bonne: 'Vrai'
+      },
+      {
+        categorie: 'pc', type: 'qcm',
+        question: 'Dans quel jeu incarne-t-on Guybrush Threepwood ?',
+        reponses: ['King\'s Quest', 'Monkey Island', 'Full Throttle', 'Day of the Tentacle'],
+        bonne: 'Monkey Island'
+      }
+    ];
+
+
+    /* ─────────────────────────────────────────
+       2. VARIABLES DE JEU
+       Ces variables changent pendant la partie.
+    ───────────────────────────────────────── */
+    let score          = 0;   // points accumulés
+    let indexQuestion  = 0;   // numéro de la question en cours (commence à 0)
+    let reponduDeja    = false; // a-t-on déjà répondu à la question en cours ?
+    let intervalTimer  = null;  // référence au timer (pour pouvoir l'arrêter)
+    let tempsRestant   = 20;    // secondes restantes
+    let questionsDuJeu = [];    // les questions filtrées + mélangées pour cette partie
+
+
+    /* ─────────────────────────────────────────
+       3. SÉLECTION DES ÉLÉMENTS DU DOM
+       On récupère les éléments HTML qu'on va modifier.
+    ───────────────────────────────────────── */
+    const elScore       = document.getElementById('affichage-score');
+    const elQuestion    = document.getElementById('affichage-question');
+    const elTimer       = document.getElementById('timer-chiffre');
+    const elBarre       = document.getElementById('timer-barre');
+    const elBadge       = document.getElementById('badge-type');
+    const elTexte       = document.getElementById('question-texte');
+    const elReponses    = document.getElementById('zone-reponses');
+    const elFeedback    = document.getElementById('feedback');
+    const elProgLabel   = document.getElementById('progression-label');
+    const elProgFill    = document.getElementById('progression-fill');
+
+
+    /* ─────────────────────────────────────────
+       4. FONCTIONS UTILITAIRES
+    ───────────────────────────────────────── */
+
+    /*
+     * melangerTableau(tableau)
+     * Algorithme de Fisher-Yates : mélange un tableau aléatoirement.
+     * On part de la fin et on échange chaque élément
+     * avec un élément aléatoire avant lui.
+     */
+    function melangerTableau(tableau) {
+      for (let i = tableau.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        // on échange tableau[i] et tableau[j]
+        const temp = tableau[i];
+        tableau[i] = tableau[j];
+        tableau[j] = temp;
+      }
+      return tableau;
+    }
+
+    /*
+     * demarrerTimer()
+     * Lance un compte à rebours de 20 secondes.
+     * setInterval appelle la fonction toutes les 1000ms (= 1 seconde).
+     */
+    function demarrerTimer() {
+      tempsRestant = 20;
+      elTimer.textContent = tempsRestant;
+      elBarre.style.width = '100%';
+      elTimer.classList.remove('urgent');
+      elBarre.classList.remove('urgent');
+
+      intervalTimer = setInterval(function() {
+        tempsRestant--;                                    // on enlève 1 seconde
+        elTimer.textContent = tempsRestant;
+        elBarre.style.width = (tempsRestant / 20 * 100) + '%'; // on réduit la barre
+
+        if (tempsRestant <= 5) {
+          elTimer.classList.add('urgent');   // rouge quand il reste ≤ 5s
+          elBarre.classList.add('urgent');
+        }
+
+        if (tempsRestant <= 0) {
+          clearInterval(intervalTimer);     // on arrête le timer
+          tempsEcoule();                    // temps écoulé !
+        }
+      }, 1000);
+    }
+
+    /*
+     * stopperTimer()
+     * Arrête le timer en cours.
+     */
+    function stopperTimer() {
+      clearInterval(intervalTimer);
+    }
+
+    /*
+     * tempsEcoule()
+     * Appelée quand le joueur n'a pas répondu à temps.
+     */
+    function tempsEcoule() {
+      if (reponduDeja) return; // sécurité
+      reponduDeja = true;
+
+      const bonneReponse = questionsDuJeu[indexQuestion].bonne;
+      afficherFeedback(false, '⏱ Temps écoulé ! Réponse : ' + bonneReponse);
+      colorierReponses(null, bonneReponse);
+
+      setTimeout(questionSuivante, 2000);
+    }
+
+
+    /* ─────────────────────────────────────────
+       5. AFFICHAGE D'UNE QUESTION
+    ───────────────────────────────────────── */
+    function afficherQuestion() {
+      const q = questionsDuJeu[indexQuestion]; // la question en cours
+      reponduDeja = false;
+
+      /* Met à jour le HUD */
+      const numero = indexQuestion + 1;
+      const total  = questionsDuJeu.length;
+      elQuestion.textContent      = numero + ' / ' + total;
+      elProgLabel.textContent     = 'Question ' + numero + ' sur ' + total;
+      elProgFill.style.width      = (numero / total * 100) + '%';
+
+      /* Badge type */
+      if (q.type === 'qcm') {
+        elBadge.textContent = 'QCM';
+        elBadge.className   = 'badge-type qcm';
+      } else {
+        elBadge.textContent = 'VRAI / FAUX';
+        elBadge.className   = 'badge-type vrai-faux';
+      }
+
+      /* Texte de la question (avec animation) */
+      elTexte.textContent = q.question;
+      elTexte.classList.remove('animer');
+      void elTexte.offsetWidth; // force le reflow pour relancer l'animation
+      elTexte.classList.add('animer');
+
+      /* Vide le feedback précédent */
+      elFeedback.textContent = '';
+      elFeedback.className   = 'feedback';
+
+      /* Construit les boutons de réponse */
+      elReponses.innerHTML = ''; // vide les anciens boutons
+
+      let reponsesAAfficher;
+
+      if (q.type === 'vrai-faux') {
+        reponsesAAfficher = ['Vrai', 'Faux'];
+        elReponses.className = 'reponses mode-vrai-faux';
+      } else {
+        reponsesAAfficher = melangerTableau([...q.reponses]); // copie + mélange
+        elReponses.className = 'reponses mode-qcm';
+      }
+
+      /* Lettres de réponse : A, B, C, D */
+      const lettres = ['A', 'B', 'C', 'D'];
+
+      reponsesAAfficher.forEach(function(texte, i) {
+        /*
+         * createElement : crée un élément HTML en JavaScript
+         * C'est l'équivalent d'écrire <button> dans le HTML
+         */
+        const btn = document.createElement('button');
+        btn.className = 'btn-reponse';
+
+        /* Ajoute la lettre si QCM */
+        if (q.type === 'qcm') {
+          btn.innerHTML =
+            '<span class="lettre">' + lettres[i] + '</span>' + texte;
+        } else {
+          btn.textContent = texte;
+        }
+
+        /* Écoute le clic sur ce bouton */
+        btn.addEventListener('click', function() {
+          verifierReponse(texte);
+        });
+
+        elReponses.appendChild(btn); // ajoute le bouton au DOM
+      });
+
+      /* Lance le timer */
+      demarrerTimer();
+    }
+
+
+    /* ─────────────────────────────────────────
+       6. VÉRIFICATION DE LA RÉPONSE
+    ───────────────────────────────────────── */
+    function verifierReponse(reponseChoisie) {
+      if (reponduDeja) return; // on ignore les clics multiples
+      reponduDeja = true;
+      stopperTimer();
+
+      const bonneReponse = questionsDuJeu[indexQuestion].bonne;
+      const correct      = (reponseChoisie === bonneReponse);
+
+      if (correct) {
+        /* Calcul des points : plus on répond vite, plus on gagne */
+        const points = 100 + tempsRestant * 5;
+        score += points;
+        elScore.textContent = score;
+        afficherFeedback(true, '✓ Correct ! +' + points + ' pts');
+      } else {
+        afficherFeedback(false, '✗ Raté… Bonne réponse : ' + bonneReponse);
+      }
+
+      colorierReponses(reponseChoisie, bonneReponse);
+
+      /* Passe à la question suivante après 1,8 seconde */
+      setTimeout(questionSuivante, 1800);
+    }
+
+
+    /* ─────────────────────────────────────────
+       7. COLORER LES BOUTONS APRÈS RÉPONSE
+    ───────────────────────────────────────── */
+    function colorierReponses(choisie, bonne) {
+      const boutons = elReponses.querySelectorAll('.btn-reponse');
+
+      boutons.forEach(function(btn) {
+        btn.disabled = true; // désactive tous les boutons
+
+        /* Récupère le texte du bouton (sans la lettre) */
+        const texteBtn = btn.textContent.replace(/^[A-D]\s*/, '').trim();
+
+        if (texteBtn === bonne) {
+          btn.classList.add('bonne');     // vert = bonne réponse
+        } else if (texteBtn === choisie) {
+          btn.classList.add('mauvaise');  // rouge = mauvais choix
+        }
+      });
+    }
+
+
+    /* ─────────────────────────────────────────
+       8. AFFICHER LE FEEDBACK
+    ───────────────────────────────────────── */
+    function afficherFeedback(correct, message) {
+      elFeedback.textContent = message;
+      elFeedback.className   = 'feedback ' + (correct ? 'bonne' : 'mauvaise');
+    }
+
+
+    /* ─────────────────────────────────────────
+       9. QUESTION SUIVANTE OU FIN DE JEU
+    ───────────────────────────────────────── */
+    function questionSuivante() {
+      indexQuestion++;
+
+      if (indexQuestion >= questionsDuJeu.length) {
+        /* Plus de questions → on va aux résultats */
+        finDuJeu();
+      } else {
+        afficherQuestion();
+      }
+    }
+
+
+    /* ─────────────────────────────────────────
+       10. FIN DU JEU
+    ───────────────────────────────────────── */
+    function finDuJeu() {
+      /*
+       * On sauvegarde le score ET la catégorie dans localStorage
+       * pour que resultats.html puisse les lire.
+       */
+      localStorage.setItem('score',     score);
+      localStorage.setItem('total',     questionsDuJeu.length);
+      localStorage.setItem('timestamp', Date.now()); // date actuelle en millisecondes
+
+      window.location.href = 'resultats.html';
+    }
+
+
+    /* ─────────────────────────────────────────
+       11. DÉMARRAGE DU JEU
+       Cette partie s'exécute au chargement de la page.
+    ───────────────────────────────────────── */
+
+    /* On lit la catégorie choisie sur la page précédente */
+    const categorie = localStorage.getItem('categorie') || 'mix';
+
+    /* On filtre les questions selon la catégorie */
+    let questionsFiltrees;
+
+    if (categorie === 'mix') {
+      questionsFiltrees = [...QUESTIONS]; // toutes les questions (copie du tableau)
+    } else {
+      questionsFiltrees = QUESTIONS.filter(function(q) {
+        return q.categorie === categorie;
+        /*
+         * .filter() retourne un nouveau tableau
+         * avec seulement les éléments où la condition est vraie
+         */
+      });
+    }
+
+    /* On mélange et on prend au max 10 questions */
+    questionsDuJeu = melangerTableau(questionsFiltrees).slice(0, 10);
+    /*
+     * .slice(0, 10) = on garde du 1er au 10e élément
+     * Si on a moins de 10 questions, on garde tout.
+     */
+
+    /* On lance la première question */
+    afficherQuestion();
+
+  </script>
+
+</body>
+</html>
